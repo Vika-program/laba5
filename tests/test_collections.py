@@ -1,5 +1,5 @@
 import pytest
-from src.collections import PlayerCollection, CasinoBalance
+from src.my_collections import PlayerCollection, CasinoBalance
 from src.base_classes import Player
 
 def test_PlayerCollection():

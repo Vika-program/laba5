@@ -1,4 +1,4 @@
-from src.collections import PlayerCollection, CasinoBalance
+from src.my_collections import PlayerCollection, CasinoBalance
 import random
 from termcolor import colored
 
@@ -88,11 +88,12 @@ class Casino:
         self.gooses_balances_honk.add(goose.name, 0)
 
     def is_enough_money(self, player):
-        if player.balance <= 0:
+        if player.balance <= 0: # тут была ошибка с неверным знаком
             self.players.remove(player)
             self.players_balances[player.name] = "Игрок проиграл всё"
             print(f"Игрок {player.name} {colored('проиграл ВСЁ', 'red')}")
             return False
+        return True
 
     def win(self):
         """
@@ -127,7 +128,7 @@ class Casino:
         honk_goose(self.players, panic_damage)
         print(f"😢 Кричащий гусь {honk_goose.name} навёл панику и под шумок {colored('украл', 'red')} у всех игроков по {panic_damage}")
         self.gooses_balances_honk[honk_goose.name] += panic_damage * len(self.players)
-        for player in self.players:
+        for player in list(self.players): # тут была ошибка 3
             self.players_balances[player.name] -= panic_damage
             self.is_enough_money(player)
 
@@ -140,8 +141,8 @@ class Casino:
         player = random.choice(self.players)
         damage = random.randint(1, war_goose.power * war_goose.honk_volume)
         war_goose.attack(player, damage)
-        self.gooses_balances_war[war_goose.name] += damage
-        self.players_balances[player.name] -= damage
+        self.gooses_balances_war[war_goose.name] += damage # тут была ошибка с "-" вместо "+"
+        self.players_balances[player.name] -= damage # тут была ошибка с "+" вместо "-"
         self.is_enough_money(player)
 
     def jackpot(self):
@@ -166,10 +167,10 @@ class Casino:
         for _ in range(k):
             x = random.choice(copy)
             union.append(x)
-            del x
+            copy.remove(x) #тут была ошибка 4
         print(f"Стая из {k} военных гусей нападает на игроков")
         for goose in union:
-            if self.players:
+            if self.players: # тут была ошибка 6
                 player = random.choice(self.players)
                 damage = random.randint(1, goose.power * goose.honk_volume)
                 goose.attack(player, damage)
@@ -177,7 +178,8 @@ class Casino:
                 self.players_balances[player.name] -= damage
                 self.is_enough_money(player)
             else:
-                raise Exception('Нет игроков')
+                print('Нет игроков')
+                break
 
     def police(self):
         """
